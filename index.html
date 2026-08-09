@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roleplay Hub Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;        
+            --bg-panel: #ffffff;       
+            --bg-hover: #f1f5f9;       
+            --bg-input: #f1f5f9;       
+            --text-main: #0f172a;      
+            --text-muted: #64748b;     
+            --border: #e2e8f0;         
+            --accent: #0f172a;         
+            --accent-hover: #334155;
+            --danger: #ef4444;
+            --primary-glow: rgba(15, 23, 42, 0.08);
+            --sidebar-width: 280px;
+            --right-sidebar-width: 300px;
+            
+            --grad-1: linear-gradient(135deg, #6366f1, #a855f7);
+            --grad-2: linear-gradient(135deg, #14b8a6, #0ea5e9);
+            --grad-3: linear-gradient(135deg, #f43f5e, #f97316);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; font-size: 15px; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.95) translateY(-10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
+
+        /* Sidebar */
+        .sidebar { width: var(--sidebar-width); background-color: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 16px; z-index: 50; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 4px 0 24px rgba(0,0,0,0.02); }
+        .logo { font-size: 20px; font-weight: 700; margin-bottom: 32px; padding: 0 12px; cursor: pointer; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+        .logo-icon { background: var(--text-main); color: white; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+
+        .create-btn-container { position: relative; margin-bottom: 24px; }
+        .create-btn { background-color: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; font-size: 15px; font-weight: 600; color: var(--text-main); width: 100%; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s ease; box-shadow: 0 2px 4px var(--primary-glow); }
+        .create-btn:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px var(--primary-glow); transform: translateY(-1px); }
+        
+        .dropdown-menu { display: none; position: absolute; top: 55px; left: 0; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; width: 100%; box-shadow: 0 12px 24px rgba(0,0,0,0.08); z-index: 100; padding: 8px; }
+        .dropdown-menu.active { display: block; animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .dropdown-item { padding: 10px 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .dropdown-item:hover { background-color: var(--bg-hover); color: var(--accent); }
+
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; cursor: pointer; font-weight: 500; color: var(--text-muted); transition: all 0.2s; margin-bottom: 8px; }
+        .nav-link:hover { background-color: var(--bg-hover); color: var(--text-main); }
+        .nav-link.active { background-color: var(--bg-hover); color: var(--text-main); font-weight: 600; }
+
+        .section-title { font-size: 11px; font-weight: 600; color: var(--text-muted); margin: 24px 0 12px 16px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center;}
+        
+        .list-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+        .list-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: background 0.2s; position: relative; }
+        .list-item:hover { background-color: var(--bg-hover); }
+        .list-item.active { background-color: var(--bg-hover); border: 1px solid var(--border); }
+        
+        .avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0; background: var(--grad-1); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* Main Content */
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .view { display: none; width: 100%; height: 100%; overflow-y: auto; animation: fadeIn 0.3s ease; }
+        .view.active { display: flex; flex-direction: column; }
+
+        /* Discover / Home */
+        .home-container { padding: 48px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .home-container h1 { font-size: 32px; font-weight: 400; margin-bottom: 32px; color: var(--text-muted); letter-spacing: -0.5px; }
+        .home-container h1 span { color: var(--text-main); font-weight: 700; }
+        .grid-header { font-size: 18px; font-weight: 600; margin: 40px 0 20px 0; }
+        .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .char-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; gap: 16px; cursor: pointer; transition: all 0.3s ease; }
+        .char-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); border-color: #cbd5e1; }
+        .char-card .avatar { width: 64px; height: 64px; border-radius: 16px; font-size: 20px; }
+        .char-card-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .char-card-info p { font-size: 14px; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Forms */
+        .form-container { max-width: 640px; margin: 48px auto; width: 100%; padding: 32px; background: var(--bg-panel); border-radius: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.02); border: 1px solid var(--border); }
+        .form-group { margin-bottom: 28px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .form-group p.subtext { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 14px 16px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; transition: all 0.2s; resize: vertical; }
+        .form-group input:focus, .form-group textarea:focus { background: var(--bg-panel); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.1); }
+        
+        .btn-row { display: flex; justify-content: flex-end; gap: 12px; }
+        .save-btn { background: var(--accent); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .save-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .delete-btn { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 12px 24px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .delete-btn:hover { background: #fef2f2; }
+
+        /* Chat Layout */
+        .chat-layout { display: flex; height: 100%; width: 100%; }
+        .chat-main-area { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; background: var(--bg-main); }
+        .chat-messages { flex: 1; width: 100%; max-width: 860px; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth; }
+        .chat-start-profile { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 60px 0 40px 0; }
+        .chat-start-profile .avatar { width: 90px; height: 90px; border-radius: 24px; font-size: 28px; margin-bottom: 16px; }
+        .chat-start-profile h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .chat-start-profile p { font-size: 15px; color: var(--text-muted); max-width: 400px; }
+
+        /* Messages */
+        .msg-row { display: flex; gap: 16px; width: 100%; position: relative; }
+        .msg-row.user { justify-content: flex-end; }
+        .msg-content { max-width: 75%; display: flex; flex-direction: column; position: relative; }
+        .msg-row.user .msg-content { align-items: flex-end; }
+        .msg-name { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; padding-left: 2px; }
+        
+        .msg-bubble { padding: 14px 18px; font-size: 15px; line-height: 1.6; color: var(--text-main); border-radius: 20px; white-space: pre-wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .msg-row.char .msg-bubble { background-color: var(--bg-panel); border: 1px solid var(--border); border-top-left-radius: 4px; }
+        .msg-row.user .msg-bubble { background-color: var(--text-main); color: #fff; border-top-right-radius: 4px; }
+
+        /* Message Context Menu (...) */
+        .msg-actions { opacity: 0; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--border); border-radius: 50%; cursor: pointer; transition: opacity 0.2s; align-self: center; position: relative;}
+        .msg-row:hover .msg-actions { opacity: 1; }
+        .msg-row.char .msg-actions { margin-left: 8px; }
+        .msg-row.user .msg-actions { margin-right: 8px; order: -1; }
+
+        .context-menu {
+            display: none; position: absolute; top: 100%; z-index: 100;
+            background: #f4f4f5; border: 1px solid #e5e7eb; border-radius: 12px;
+            padding: 8px 0; min-width: 180px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .msg-row.char .context-menu { left: 0; }
+        .msg-row.user .context-menu { right: 0; }
+        .context-menu.active { display: block; animation: popIn 0.15s ease forwards; }
+        
+        .ctx-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; font-size: 14px; cursor: pointer; color: var(--text-main); }
+        .ctx-item:hover { background: #e4e4e7; }
+        .ctx-item svg { width: 16px; height: 16px; color: var(--text-main); }
+
+        /* Typing Indicator */
+        .typing-indicator { display: flex; align-items: center; gap: 4px; padding: 16px 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; border-top-left-radius: 4px; width: fit-content; }
+        .typing-indicator span { width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Input Area */
+        .chat-input-wrapper { width: 100%; max-width: 860px; padding: 0 24px 24px 24px; position: relative; background: linear-gradient(to top, var(--bg-main) 70%, transparent); }
+        .chat-input-box { display: flex; align-items: flex-end; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 24px; padding: 10px 14px; gap: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.05); }
+        .chat-input-box textarea { flex: 1; border: none; background: transparent; resize: none; outline: none; padding: 10px 8px; font-size: 15px; max-height: 150px; height: 42px; line-height: 1.5; }
+        .send-btn { background: var(--accent); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0;}
+        .send-btn:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+
+        /* Right Sidebar */
+        .right-sidebar { width: var(--right-sidebar-width); background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 32px 20px; }
+        .rs-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+        .rs-profile .avatar { width: 56px; height: 56px; border-radius: 16px; }
+
+        /* Edit Message Textarea */
+        .edit-textarea { width: 100%; min-width: 250px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 15px; resize: vertical; outline: none; margin-bottom: 8px;}
+        .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .edit-actions button { padding: 6px 12px; border-radius: 8px; cursor: pointer; border: none; font-size: 13px; font-weight: 600;}
+        .edit-save { background: var(--accent); color: white; }
+        .edit-cancel { background: var(--border); color: var(--text-main); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo" onclick="switchView('home-view')">
+            <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></div>
+            Roleplay Hub
+        </div>
+        
+        <div class="create-btn-container">
+            <button class="create-btn" onclick="toggleDropdown(event, 'create-dropdown')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create New
+            </button>
+            <div class="dropdown-menu" id="create-dropdown">
+                <div class="dropdown-item" onclick="openCharForm()">Character</div>
+                <div class="dropdown-item" onclick="openPersonaForm()">Persona</div>
+            </div>
+        </div>
+
+        <nav>
+            <a class="nav-link active" id="nav-home" onclick="switchView('home-view')">Discover</a>
+            <a class="nav-link" id="nav-settings" onclick="switchView('settings-view')">⚙️ Settings (API)</a>
+        </nav>
+
+        <div class="section-title">Your Personas</div>
+        <div class="list-container" id="persona-list"></div>
+
+        <div class="section-title">Your Characters</div>
+        <div class="list-container" id="character-list"></div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- 1. HOME VIEW -->
+        <div class="view active" id="home-view">
+            <div class="home-container">
+                <h1>Welcome, <br><span id="home-username">User</span></h1>
+                <div class="grid-header">Your World</div>
+                <div class="char-grid" id="home-char-grid"></div>
+            </div>
+        </div>
+
+        <!-- 2. CHARACTER FORM -->
+        <div class="view" id="char-form-view">
+            <div class="form-container">
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 32px; text-align: center;">Character Editor</div>
+                <input type="hidden" id="c-id">
+                <div class="form-group"><label>Name</label><input type="text" id="c-name" placeholder="e.g. Eldoria"></div>
+                <div class="form-group"><label>Tagline</label><input type="text" id="c-tagline" placeholder="A rogue mage..."></div>
+                <div class="form-group"><label>Lore & Traits</label><textarea id="c-desc" rows="4"></textarea></div>
+                <div class="form-group"><label>Greeting</label><textarea id="c-greeting" rows="2"></textarea></div>
+                <div class="btn-row">
+                    <button class="delete-btn" id="c-delete-btn" onclick="deleteCharacter()" style="display:none;">Delete</button>
+                    <button class="save-btn" onclick="saveCharacter()">Save Character</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. PERSONA FORM -->
+        <div class="view" id="persona-form-view">
+            <div class="form-container">
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 32px; text-align: center;">Persona Editor</div>
+                <input type="hidden" id="p-id">
+                <div class="form-group"><label>Name</label><input type="text" id="p-name"></div>
+                <div class="form-group"><label>Appearance</label><textarea id="p-looks" rows="2"></textarea></div>
+                <div class="form-group"><label>Traits</label><textarea id="p-traits" rows="2"></textarea></div>
+                <div class="btn-row">
+                    <button class="delete-btn" id="p-delete-btn" onclick="deletePersona()" style="display:none;">Delete</button>
+                    <button class="save-btn" onclick="savePersona()">Save Persona</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SETTINGS VIEW -->
+        <div class="view" id="settings-view">
+            <div class="form-container">
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 32px; text-align: center;">API Settings</div>
+                
+                <div class="form-group">
+                    <label>Google Gemini API Key (AI Studio)</label>
+                    <p class="subtext">Your key is stored locally in your browser.</p>
+                    <input type="password" id="api-key-input" placeholder="AIzaSy...">
+                </div>
+
+                <div class="form-group">
+                    <label>Gemini Model Name</label>
+                    <p class="subtext">Google deprecated older models. Ensure this is set to an active model (e.g. <b>gemini-2.5-flash</b>).</p>
+                    <input type="text" id="api-model-input" value="gemini-2.5-flash">
+                </div>
+
+                <div class="btn-row">
+                    <button class="save-btn" onclick="saveApiKey()">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. CHAT VIEW -->
+        <div class="view" id="chat-view">
+            <div class="chat-layout">
+                <div class="chat-main-area">
+                    <div class="chat-messages" id="chat-box"></div>
+                    <div class="chat-input-wrapper">
+                        <div class="chat-input-box">
+                            <textarea id="msg-input" placeholder="Type a message..." oninput="autoResize(this)" onkeypress="handleEnter(event)"></textarea>
+                            <button class="send-btn" id="send-btn" onclick="handleSend()" disabled>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Sidebar -->
+                <div class="right-sidebar">
+                    <div class="rs-profile">
+                        <div class="avatar" id="rs-avatar" style="background: var(--grad-2);">C</div>
+                        <div>
+                            <h3 id="rs-name">Character</h3>
+                            <button onclick="clearChat()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size: 13px; text-decoration: underline;">Clear Chat Memory</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let apiKey = localStorage.getItem('rh_apikey') || "";
+        let apiModel = localStorage.getItem('rh_apimodel') || "gemini-2.5-flash"; // Default to newest model
+        
+        let personas = JSON.parse(localStorage.getItem('rh_personas')) || [{id: 'p1', name: 'User', looks: 'Average looking.', traits: 'Friendly.'}];
+        let activePersonaId = localStorage.getItem('rh_activePersona') || 'p1';
+        let characters = JSON.parse(localStorage.getItem('rh_characters')) || [];
+        let chatHistories = JSON.parse(localStorage.getItem('rh_chats')) || {}; // { charId: [{id, role, text}] }
+        
+        let activeCharId = null;
+        let isWaitingForAI = false;
+
+        // --- INIT ---
+        function init() {
+            renderPersonasList();
+            renderCharacterLists();
+            document.getElementById('api-key-input').value = apiKey;
+            document.getElementById('api-model-input').value = apiModel;
+            updateHomeWelcome();
+        }
+
+        function saveData() {
+            localStorage.setItem('rh_personas', JSON.stringify(personas));
+            localStorage.setItem('rh_activePersona', activePersonaId);
+            localStorage.setItem('rh_characters', JSON.stringify(characters));
+            localStorage.setItem('rh_chats', JSON.stringify(chatHistories));
+        }
+
+        // --- NAVIGATION ---
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            if(viewId === 'home-view') document.getElementById('nav-home').classList.add('active');
+            if(viewId === 'settings-view') document.getElementById('nav-settings').classList.add('active');
+            
+            document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('active'));
+        }
+
+        function toggleDropdown(e, id) {
+            e.stopPropagation();
+            document.querySelectorAll('.dropdown-menu').forEach(d => { if(d.id !== id) d.classList.remove('active') });
+            document.getElementById(id).classList.toggle('active');
+        }
+        document.addEventListener('click', () => { document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('active')) });
+
+        // --- SETTINGS ---
+        function saveApiKey() {
+            apiKey = document.getElementById('api-key-input').value.trim();
+            apiModel = document.getElementById('api-model-input').value.trim() || 'gemini-2.5-flash';
+            
+            localStorage.setItem('rh_apikey', apiKey);
+            localStorage.setItem('rh_apimodel', apiModel);
+            
+            alert('Settings Saved!');
+            switchView('home-view');
+        }
+
+        // --- PERSONAS ---
+        function getActivePersona() { return personas.find(p => p.id === activePersonaId) || personas[0]; }
+        function updateHomeWelcome() { document.getElementById('home-username').innerText = getActivePersona().name; }
+
+        function renderPersonasList() {
+            const list = document.getElementById('persona-list');
+            list.innerHTML = personas.map(p => `
+                <div class="list-item ${p.id === activePersonaId ? 'active' : ''}" onclick="setActivePersona('${p.id}')">
+                    <div class="avatar" style="background: var(--grad-3); width:28px; height:28px; font-size:11px;">${p.name.substring(0,2).toUpperCase()}</div>
+                    <div style="flex:1; font-size:13px; font-weight:600;">${escapeHTML(p.name)}</div>
+                    <div onclick="event.stopPropagation(); editPersona('${p.id}')" style="font-size:12px; color:var(--text-muted); cursor:pointer;">Edit</div>
+                </div>
+            `).join('');
+        }
+
+        function setActivePersona(id) {
+            activePersonaId = id;
+            saveData();
+            renderPersonasList();
+            updateHomeWelcome();
+        }
+
+        function openPersonaForm() {
+            document.getElementById('p-id').value = '';
+            document.getElementById('p-name').value = '';
+            document.getElementById('p-looks').value = '';
+            document.getElementById('p-traits').value = '';
+            document.getElementById('p-delete-btn').style.display = 'none';
+            switchView('persona-form-view');
+        }
+
+        function editPersona(id) {
+            const p = personas.find(x => x.id === id);
+            document.getElementById('p-id').value = p.id;
+            document.getElementById('p-name').value = p.name;
+            document.getElementById('p-looks').value = p.looks;
+            document.getElementById('p-traits').value = p.traits;
+            document.getElementById('p-delete-btn').style.display = (personas.length > 1) ? 'block' : 'none';
+            switchView('persona-form-view');
+        }
+
+        function savePersona() {
+            const id = document.getElementById('p-id').value || 'p_' + Date.now();
+            const name = document.getElementById('p-name').value.trim() || 'User';
+            const looks = document.getElementById('p-looks').value.trim();
+            const traits = document.getElementById('p-traits').value.trim();
+            
+            const existing = personas.find(x => x.id === id);
+            if(existing) { existing.name = name; existing.looks = looks; existing.traits = traits; }
+            else { personas.push({id, name, looks, traits}); setActivePersona(id); }
+            
+            saveData(); renderPersonasList(); switchView('home-view');
+        }
+
+        function deletePersona() {
+            const id = document.getElementById('p-id').value;
+            if(personas.length <= 1) return alert("Cannot delete your only persona.");
+            personas = personas.filter(x => x.id !== id);
+            if(activePersonaId === id) activePersonaId = personas[0].id;
+            saveData(); renderPersonasList(); switchView('home-view');
+        }
+
+        // --- CHARACTERS ---
+        function renderCharacterLists() {
+            const sideList = document.getElementById('character-list');
+            const grid = document.getElementById('home-char-grid');
+            
+            if(characters.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; padding:40px; text-align:center; color:var(--text-muted); border:2px dashed var(--border); border-radius:16px;">No characters yet. Create one!</div>`;
+                sideList.innerHTML = '';
+                return;
+            }
+
+            sideList.innerHTML = characters.map(c => `
+                <div class="list-item" onclick="openChat('${c.id}')">
+                    <div class="avatar" style="background: var(--grad-2); width:28px; height:28px; font-size:11px;">${c.name.substring(0,2).toUpperCase()}</div>
+                    <div style="flex:1; font-size:13px; font-weight:600;">${escapeHTML(c.name)}</div>
+                    <div onclick="event.stopPropagation(); editCharacter('${c.id}')" style="font-size:12px; color:var(--text-muted); cursor:pointer;">Edit</div>
+                </div>
+            `).join('');
+
+            grid.innerHTML = characters.map(c => `
+                <div class="char-card" onclick="openChat('${c.id}')">
+                    <div class="avatar" style="background: var(--grad-2);">${c.name.substring(0,2).toUpperCase()}</div>
+                    <div>
+                        <h3 style="font-size:16px; font-weight:600; margin-bottom:4px;">${escapeHTML(c.name)}</h3>
+                        <p style="font-size:13px; color:var(--text-muted);">${escapeHTML(c.tagline)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCharForm() {
+            document.getElementById('c-id').value = '';
+            document.getElementById('c-name').value = '';
+            document.getElementById('c-tagline').value = '';
+            document.getElementById('c-desc').value = '';
+            document.getElementById('c-greeting').value = '';
+            document.getElementById('c-delete-btn').style.display = 'none';
+            switchView('char-form-view');
+        }
+
+        function editCharacter(id) {
+            const c = characters.find(x => x.id === id);
+            document.getElementById('c-id').value = c.id;
+            document.getElementById('c-name').value = c.name;
+            document.getElementById('c-tagline').value = c.tagline;
+            document.getElementById('c-desc').value = c.desc;
+            document.getElementById('c-greeting').value = c.greeting;
+            document.getElementById('c-delete-btn').style.display = 'block';
+            switchView('char-form-view');
+        }
+
+        function saveCharacter() {
+            const id = document.getElementById('c-id').value || 'c_' + Date.now();
+            const name = document.getElementById('c-name').value.trim() || 'New Char';
+            const tagline = document.getElementById('c-tagline').value.trim();
+            const desc = document.getElementById('c-desc').value.trim();
+            const greeting = document.getElementById('c-greeting').value.trim() || 'Hello!';
+
+            const existing = characters.find(x => x.id === id);
+            if(existing) { existing.name = name; existing.tagline = tagline; existing.desc = desc; existing.greeting = greeting; }
+            else { characters.push({id, name, tagline, desc, greeting}); }
+
+            saveData(); renderCharacterLists(); 
+            openChat(id); // Go straight to chat
+        }
+
+        function deleteCharacter() {
+            if(!confirm("Are you sure you want to delete this character?")) return;
+            const id = document.getElementById('c-id').value;
+            characters = characters.filter(x => x.id !== id);
+            delete chatHistories[id];
+            saveData(); renderCharacterLists(); switchView('home-view');
+        }
+
+        // --- CHAT LOGIC ---
+        function getActiveChar() { return characters.find(c => c.id === activeCharId); }
+        function getChatHistory() { 
+            if(!chatHistories[activeCharId]) chatHistories[activeCharId] = [];
+            return chatHistories[activeCharId];
+        }
+
+        function openChat(id) {
+            activeCharId = id;
+            const c = getActiveChar();
+            
+            // Set Headers
+            document.getElementById('rs-name').innerText = c.name;
+            document.getElementById('rs-avatar').innerText = c.name.substring(0,2).toUpperCase();
+            document.getElementById('msg-input').placeholder = `Reply to ${c.name}...`;
+
+            // If new chat, add greeting
+            if(getChatHistory().length === 0) {
+                getChatHistory().push({id: 'm_'+Date.now(), role: 'model', text: c.greeting});
+                saveData();
+            }
+
+            renderChat();
+            switchView('chat-view');
+        }
+
+        function clearChat() {
+            if(!confirm("Erase all memory with this character?")) return;
+            chatHistories[activeCharId] = [];
+            saveData();
+            openChat(activeCharId); // re-inits greeting
+        }
+
+        function renderChat() {
+            const c = getActiveChar();
+            const p = getActivePersona();
+            const box = document.getElementById('chat-box');
+            
+            let html = `
+                <div class="chat-start-profile">
+                    <div class="avatar" style="background: var(--grad-2);">${c.name.substring(0,2).toUpperCase()}</div>
+                    <h2>${escapeHTML(c.name)}</h2>
+                    <p>${escapeHTML(c.tagline)}</p>
+                </div>
+            `;
+
+            getChatHistory().forEach((msg, index) => {
+                const isUser = msg.role === 'user';
+                const avatar = isUser ? p.name.substring(0,2).toUpperCase() : c.name.substring(0,2).toUpperCase();
+                const name = isUser ? p.name : c.name;
+                const bg = isUser ? 'var(--grad-3)' : 'var(--grad-2)';
+                
+                // SVG Icons for Context Menu
+                const iconCopy = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+                const iconTrash = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>`;
+                const iconRewind = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+                const iconEdit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+
+                html += `
+                    <div class="msg-row ${isUser ? 'user' : 'char'}" id="msg_div_${msg.id}">
+                        ${!isUser ? `<div class="avatar" style="background:${bg};">${avatar}</div>` : ''}
+                        
+                        <div class="msg-content">
+                            <div class="msg-name">${escapeHTML(name)}</div>
+                            <div class="msg-bubble" id="bubble_${msg.id}">${escapeHTML(msg.text)}</div>
+                        </div>
+
+                        <!-- Context Menu (...) -->
+                        <div class="msg-actions" onclick="toggleDropdown(event, 'ctx_${msg.id}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="12" r="2"/></svg>
+                            <div class="context-menu" id="ctx_${msg.id}">
+                                <div class="ctx-item" onclick="navigator.clipboard.writeText('${escapeJsString(msg.text)}')">Copy ${iconCopy}</div>
+                                <div class="ctx-item" onclick="deleteMessage('${msg.id}')">Remove message ${iconTrash}</div>
+                                <div class="ctx-item" onclick="rewindMessage('${msg.id}')">New chat from here ${iconRewind}</div>
+                                <div class="ctx-item" onclick="showEditMessage('${msg.id}')">Edit message ${iconEdit}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if(isWaitingForAI) {
+                html += `
+                    <div class="msg-row char">
+                        <div class="avatar" style="background: var(--grad-2);">${c.name.substring(0,2).toUpperCase()}</div>
+                        <div class="msg-content">
+                            <div class="msg-name">${escapeHTML(c.name)}</div>
+                            <div class="typing-indicator"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            box.innerHTML = html;
+            setTimeout(() => { box.scrollTop = box.scrollHeight; }, 50);
+        }
+
+        // --- MESSAGE ACTIONS (REWIND, EDIT, DELETE) ---
+        function deleteMessage(msgId) {
+            chatHistories[activeCharId] = chatHistories[activeCharId].filter(m => m.id !== msgId);
+            saveData(); renderChat();
+        }
+
+        function rewindMessage(msgId) {
+            const hist = chatHistories[activeCharId];
+            const idx = hist.findIndex(m => m.id === msgId);
+            if(idx > -1) {
+                chatHistories[activeCharId] = hist.slice(0, idx + 1);
+                saveData(); renderChat();
+            }
+        }
+
+        function showEditMessage(msgId) {
+            const hist = chatHistories[activeCharId];
+            const msg = hist.find(m => m.id === msgId);
+            if(!msg) return;
+
+            const bubble = document.getElementById(`bubble_${msgId}`);
+            bubble.innerHTML = `
+                <textarea class="edit-textarea" id="edit_text_${msgId}" rows="3">${escapeHTML(msg.text)}</textarea>
+                <div class="edit-actions">
+                    <button class="edit-cancel" onclick="renderChat()">Cancel</button>
+                    <button class="edit-save" onclick="saveEditMessage('${msgId}')">Save</button>
+                </div>
+            `;
+            // Prevent context menu interference
+            bubble.onclick = (e) => e.stopPropagation();
+        }
+
+        function saveEditMessage(msgId) {
+            const newText = document.getElementById(`edit_text_${msgId}`).value;
+            const msg = chatHistories[activeCharId].find(m => m.id === msgId);
+            if(msg) { msg.text = newText; saveData(); }
+            renderChat();
+        }
+
+
+        // --- GEMINI AI INTEGRATION ---
+        function autoResize(textarea) {
+            textarea.style.height = '42px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+            document.getElementById('send-btn').disabled = textarea.value.trim().length === 0 || isWaitingForAI;
+        }
+
+        function handleEnter(e) {
+            if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+        }
+
+        async function handleSend() {
+            if(!apiKey) { alert("Please set your Gemini API Key in Settings first!"); switchView('settings-view'); return; }
+            
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if(!text || isWaitingForAI) return;
+
+            // 1. Add User Message to History
+            getChatHistory().push({ id: 'm_'+Date.now(), role: 'user', text: text });
+            saveData();
+            
+            input.value = ''; autoResize(input);
+            isWaitingForAI = true; renderChat();
+
+            // 2. Call Gemini
+            try {
+                const replyText = await callGeminiAPI();
+                getChatHistory().push({ id: 'm_'+Date.now(), role: 'model', text: replyText });
+            } catch(err) {
+                console.error(err);
+                getChatHistory().push({ id: 'm_'+Date.now(), role: 'model', text: "*Error: " + err.message + "*" });
+            }
+
+            // 3. Update UI
+            isWaitingForAI = false;
+            saveData(); renderChat();
+        }
+
+        async function callGeminiAPI() {
+            const c = getActiveChar();
+            const p = getActivePersona();
+            const history = getChatHistory();
+
+            // Build System Prompt
+            const systemPrompt = `You are playing the role of a character named "${c.name}". 
+Character Tagline: ${c.tagline}
+Character Lore/Traits: ${c.desc}
+
+You are currently talking to a user named "${p.name}".
+User Appearance: ${p.looks}
+User Traits/Background: ${p.traits}
+
+Instructions: Stay in character at all times. Do not act like an AI assistant. Format actions in asterisks like *smiles*. Keep responses engaging and relevant to the chat history.`;
+
+            // Build Contents array format for Gemini
+            const contents = history.map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+
+            // Use the dynamically selected Model Name from Settings
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${apiKey}`;
+            const payload = {
+                systemInstruction: { parts: [{text: systemPrompt}] },
+                contents: contents,
+                generationConfig: { temperature: 0.9 }
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if(!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Failed to fetch response.");
+            }
+
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // --- UTILS ---
+        function escapeHTML(str) {
+            return (str||'').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+        }
+        function escapeJsString(str) {
+            return (str||'').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '');
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
